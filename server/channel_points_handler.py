@@ -6,30 +6,36 @@ channel_points_file = 'managed/channelPoints.json'
 
 
 def matches_path(path):
-    return path == '/channel_points'
+    return path == '/api/channel_points'
+
+
+def do_DELETE(request_handler):
+    filename = f'{request_handler.directory}{channel_points_file}'
+    with open(filename, 'w') as f:
+        f.write('{}')
+    return request_handler.basic_response(HTTPStatus.OK)
 
 
 def do_GET(request_handler):
     filename = f'{request_handler.directory}{channel_points_file}'
     try:
         if not os.path.exists(filename):
-            request_handler.basic_response(
+            return request_handler.basic_response(
                 HTTPStatus.OK,
                 content_type='application/json',
                 content='{}'
             )
-            return
 
         with open(filename) as f:
             raw_data = f.read()
             data = json.loads(raw_data)
-            request_handler.basic_response(
+            return request_handler.basic_response(
                 HTTPStatus.OK,
                 content_type='application/json',
                 content=json.dumps(data)
             )
     except Exception as e:
-        request_handler.basic_response(
+        return request_handler.basic_response(
             HTTPStatus.BAD_REQUEST,
             content='\n\n'.join([
                 f'Saved data invalid.  Error:', 
@@ -50,10 +56,7 @@ def do_POST(request_handler):
         pretty_data = json.dumps(processed, indent=4)
         with open(filename, 'w') as f:
             f.write(pretty_data)
-        request_handler.basic_response(HTTPStatus.OK)
-        return
+        return request_handler.basic_response(HTTPStatus.OK)
     except Exception as e:
-        request_handler.basic_response(HTTPStatus.BAD_REQUEST, content='Invalid JSON provided!')
-        return
-    request_handler.basic_response(HTTPStatus.BAD_REQUEST, content='Something went wrong.')
-    return
+        return request_handler.basic_response(HTTPStatus.BAD_REQUEST, content='Invalid JSON provided!')
+    return request_handler.basic_response(HTTPStatus.BAD_REQUEST, content='Something went wrong.')

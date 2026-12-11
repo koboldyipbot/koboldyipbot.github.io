@@ -17,6 +17,11 @@
 
 .managedChannelPointsHeader {
   background-color: gray;
+  white-space: nowrap;
+}
+
+.checkboxEntry {
+  min-width: 71px;
 }
 
 

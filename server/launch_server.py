@@ -31,17 +31,27 @@ class CORSRequestHandler (SimpleHTTPRequestHandler):
         if len(content) > 0:
             self.wfile.write(content.encode('utf-8'))
 
+    def handle_ping(self):
+        return self.basic_response(
+            HTTPStatus.OK
+        )
+
     def do_GET(self):
         if channel_points_handler.matches_path(self.path):
-            channel_points_handler.do_GET(self)
-            return
+            return channel_points_handler.do_GET(self)
+        elif self.path == '/ping':
+            return self.handle_ping()
         super().do_GET()
 
     def do_POST(self):
         if channel_points_handler.matches_path(self.path):
-            channel_points_handler.do_POST(self)
-            return
-        respond(HTTPStatus.NOT_FOUND)
+            return channel_points_handler.do_POST(self)
+        return self.basic_response(HTTPStatus.NOT_FOUND)
+
+    def do_DELETE(self):
+        if channel_points_handler.matches_path(self.path):
+            return channel_points_handler.do_DELETE(self)
+        return self.basic_response(HTTPStatus.NOT_FOUND)
 
 if __name__ == '__main__':
     test(CORSRequestHandler, ThreadingHTTPServer, port=int(sys.argv[1]) if len(sys.argv) > 1 else 8000)

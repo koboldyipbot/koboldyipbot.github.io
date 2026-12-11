@@ -10,6 +10,8 @@ const VALID_COLOR_CODE = /^#[\da-fA-F]{6}$/
 
 let formGenerators = {};
 
+window.formGenerators = formGenerators;
+
 class FormEntryGenerator {
   static STATUS_NOCHANGE = 'No changes made.';
   static STATUS_NEW = 'Not created yet!';
@@ -17,14 +19,15 @@ class FormEntryGenerator {
   static STATUS_ERROR = 'Check red fields for errors.';
   static STATUS_UPDATED = 'Channel Point reward updated!';
   static STATUS_CREATED = 'Channel Point reward created!';
-  static STATUS_DESYNC = 'Remote channel points were manually deleted - see instructions.';
+  static STATUS_DESYNC = 'Remote channel point reward missing, may be manually deleted - see instructions.';
   static STATUS_SAVED_TO_FILE = 'Saved to file successfully.';
   static STATUS_PREPARING_TO_SUBMIT = 'Preparing to submit...';
+  static STATUS_RESETTING = 'Resetting channel points...';
 
-  constructor(defaultRewards, rewardIndex, reward = {}) {
+  constructor(defaultReward, rewardIndex, reward = {}) {
+    this.defaultReward = defaultReward;
     this.rewardIndex = rewardIndex;
     this.reward = reward;
-    this.defaultReward = defaultRewards[rewardIndex];
     this.changeSet = new Set();
     this.errorSet = new Set();
   }
@@ -105,8 +108,8 @@ class FormEntryGenerator {
     managedChannelPointsEntry.appendChild(this.backgroundColor);
     managedChannelPointsEntry.appendChild(this.isUserInputRequiredHead);
     managedChannelPointsEntry.appendChild(this.isUserInputRequired);
-    managedChannelPointsEntry.appendChild(this.promptHead);
-    managedChannelPointsEntry.appendChild(this.prompt);
+    // managedChannelPointsEntry.appendChild(this.promptHead);
+    // managedChannelPointsEntry.appendChild(this.prompt);
     managedChannelPointsEntry.appendChild(this.isMaxPerStreamEnabledHead);
     managedChannelPointsEntry.appendChild(this.isMaxPerStreamEnabled);
     managedChannelPointsEntry.appendChild(this.maxPerStreamHead);
@@ -207,7 +210,7 @@ class FormEntryGenerator {
     }
 
     let fieldWrapper = document.createElement('span');
-    fieldWrapper.classList = `${fieldName}Entry entryField`;
+    fieldWrapper.classList = `${fieldName}Entry entryField checkboxEntry`;
     fieldWrapper.appendChild(checkboxField);
 
     checkboxField.originalValue = checkboxField.checked;
@@ -382,17 +385,33 @@ class FormEntryGenerator {
 }
 
 async function resetChannelPointRewards() {
+  for (let channelPointModule in formGenerators) {
+    let rewardArray = formGenerators[channelPointModule];
+    for (let i = 0; i < rewardArray.length; i++) {
+      let statusEntry = rewardArray[i].statusEntry;
+      statusEntry.textContent = FormEntryGenerator.STATUS_RESETTING;
+    }
+  }
+
+  try {
+    await TwitchChannelPoints.resetLocalRewardMap();
+  } catch (e) {
+    e.message;
+  }
   let existingChannelPoints = await TwitchChannelPoints.getRewards(twitchUtils);
-  window.existingChannelPoints = existingChannelPoints;
   let deletes = 0;
-  for (let i = 0; i < existingChannelPoints.data.length; i++) {
-    let existingReward = existingChannelPoints.data[i];
-    TwitchChannelPoints.deleteReward(twitchUtils, existingReward.id).then(() => {
-      deletes += 1;
-      if (deletes >= existingChannelPoints.data.length) {
-        setupChannelPointsUI();
-      }
-    });
+  if (existingChannelPoints.data.length === 0) {
+    setupChannelPointsUI();
+  } else {
+    for (let i = 0; i < existingChannelPoints.data.length; i++) {
+      let existingReward = existingChannelPoints.data[i];
+      TwitchChannelPoints.deleteReward(twitchUtils, existingReward.id).then(() => {
+        deletes += 1;
+        if (deletes >= existingChannelPoints.data.length) {
+          setupChannelPointsUI();
+        }
+      });
+    }
   }
 }
 
@@ -447,82 +466,118 @@ async function submitChannelPointChanges() {
   await generateManagedFile();
 }
 
-async function loadChannelPoints(existingChannelPoints = []) {
-  document.getElementById('waitingWrapper').style.display = '';
-  let managed = document.getElementById('managedChannelPointsWrapper');
-  managed.textContent = '';
-  loadChannelPointsInner(existingChannelPoints).then(() => {
+async function loadChannelPoints(existingRewards = []) {
+  loadChannelPointsInner(existingRewards).then(() => {
     document.getElementById('waitingWrapper').style.display = 'none';
   });
 }
 
-async function loadChannelPointsInner(existingChannelPoints = []) {
+async function loadChannelPointsInner(existingRewards = []) {
   let managed = document.getElementById('managedChannelPointsWrapper');
-  let defaultRewards = DEFAULT_MANAGED_CHANNEL_POINT_REWARDS.tf_machine;
+  let defaultRewardModule = 'tf_machine';
+  let defaultRewards = DEFAULT_MANAGED_CHANNEL_POINT_REWARDS[defaultRewardModule];
+  let localRewardMap = await TwitchChannelPoints.getLocalRewardMap();
   formGenerators = {
     tf_machine: []
   };
 
+  let existingRewardsMap = {};  // map id to reward
   let desync = false;
-  if (existingChannelPoints.length > 0 && existingChannelPoints.length != defaultRewards.length) {
-    // Invalid state; display existing entries & prevent edits until user resets
-    desync = true;
-    document.getElementById('submitPointsButton').disabled = true;
-    document.getElementById('regenerateFileButton').disabled = true;
-  } else {
-    document.getElementById('submitPointsButton').disabled = false;
-    document.getElementById('regenerateFileButton').disabled = false;
+
+  // existing rewards aren't guaranteed in same order; use locally managed map to align to default rewards for order
+  for (let i = 0; i < existingRewards.length; i++) {
+    let existingReward = existingRewards[i];
+    existingRewardsMap[existingReward.id] = existingReward;
   }
 
   for (let i = 0; i < defaultRewards.length; i++) {
-    let entryGenerator = new FormEntryGenerator(defaultRewards, i, existingChannelPoints[i]);
+    let defaultReward = defaultRewards[i];
+    let managedId = localRewardMap.titleMap[defaultReward.title];
+    let existingReward = existingRewardsMap[managedId] || {};
+
+    if (managedId !== existingReward.id) {
+      desync = true;
+    }
+
+    let entryGenerator = new FormEntryGenerator(defaultReward, i, existingReward);
+    
     formGenerators.tf_machine.push(entryGenerator);
     await entryGenerator.createEntry(managed);
-    if (desync) {
-      entryGenerator.statusEntry.textContent = FormEntryGenerator.STATUS_DESYNC;
-      entryGenerator.statusEntry.classList.add('errorHighlight');
+  }
+
+  // validate no dangling rewards from Twitch, otherwise we need to reset
+  for (let existingId in existingRewardsMap) {
+    if (!(existingId in localRewardMap.rewards)) {
+      desync = true;
     }
+  }
+
+  if (!desync) {
+    document.getElementById('submitPointsButton').disabled = false;
+    document.getElementById('regenerateFileButton').disabled = false;
+  } else {
+    for (let moduleName in formGenerators) {
+      let moduleGenerators = formGenerators[moduleName];
+      for (let i = 0; i < moduleGenerators.length; i++) {
+        let entryGenerator = moduleGenerators[i];
+        entryGenerator.statusEntry.textContent = FormEntryGenerator.STATUS_DESYNC;
+        entryGenerator.statusEntry.classList.add('errorHighlight');
+      }
+    } 
   }
 }
 
 /**
- * Stores a mapping of the default & expected remote names mapped to the ID of the reward generated.
- * Format:
- *  {
- *     module_name: {
- *       defaultRewards: {
- *         defaultTitle: rewardID
- *       },
- *       customizedRewards: {
- *         customTitle: rewardID
- *       }
- *     }
- *  }
- */
+  * Stores a mapping of the default & expected remote names mapped to the ID of the reward generated.
+  * Custom titles are only stored if a custom title is used, otherwise custom title keys are not stored.
+  * Format:
+  *  {
+  *     rewards: {
+  *       <rewardId1>: {
+  *         moduleName: <moduleName1>,
+  *         defaultTitle: <defaultTitle1>,
+  *         customTitle: <customTitle2>
+  *       },
+  *       ...
+  *     },
+  *     titleMap: {
+  *       <defaultTitle1>: <rewardId1>,
+  *       <customTitle2>: <rewardId1>,
+  *       <defaultTitle2>: <rewardId2>,
+  *       ...
+  *     }
+  *  }
+  */
 async function generateManagedFile() {
-  let managedLocalChannelPointMap = {};
+  let managedLocalChannelPointMap = {
+    rewards: {},
+    titleMap: {}
+  };
 
   for (let channelPointModule in formGenerators) {
-    let defaultRewards = {};
-    let customizedRewards = {};
-    managedLocalChannelPointMap[channelPointModule] = {
-      defaultRewards: defaultRewards,
-      customizedRewards: customizedRewards
-    };
     let rewardArray = formGenerators[channelPointModule];
     for (let i = 0; i < rewardArray.length; i++) {
       let formGenerator = rewardArray[i];
+      let rewardId = formGenerator.id.textContent;
       let defaultTitle = formGenerator.defaultReward.title;
-      defaultRewards[defaultTitle] = formGenerator.reward.id;
-
       let customTitle = formGenerator.title.value || null;
+
+      let rewardEntry = {
+        moduleName: channelPointModule,
+        defaultTitle: defaultTitle
+      };
+
+      managedLocalChannelPointMap.rewards[rewardId] = rewardEntry;
+      managedLocalChannelPointMap.titleMap[defaultTitle] = rewardId;
+
       if (customTitle !== null) {
-        customizedRewards[customTitle] = formGenerator.reward.id;
+        rewardEntry.customTitle = customTitle;
+        managedLocalChannelPointMap.titleMap[customTitle] = rewardId;
       }
     }
   }
 
-  await fetch(`${window.location.origin}/channel_points`, {
+  await fetch(`${window.location.origin}/api/channel_points`, {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify(managedLocalChannelPointMap)
@@ -540,7 +595,10 @@ async function generateManagedFileButton() {
 }
 
 function setupResetButton() {
-  setupConfirmPrompt('Are you sure you want to reset your channel points?', resetChannelPointRewards);
+  setupConfirmPrompt(
+    'Are you sure you want to reset your channel points? This will reset the state of all channel points, so be sure to save any modified details before confirming.',
+    resetChannelPointRewards
+  );
 }
 
 function setupSubmitButton() {
@@ -548,11 +606,13 @@ function setupSubmitButton() {
 }
 
 function setupRegenerateButton() {
-  setupConfirmPrompt('Are you sure you want to regenerate your channel points file?', generateManagedFileButton);
+  setupConfirmPrompt(
+    'Are you sure you want to regenerate your local channel points file?',
+    generateManagedFileButton
+  );
 }
 
-async function setupChannelPointsUI() {
-  // first, set ui to initial state
+async function resetChannelPointsUI() {
   let resetButton = document.getElementById('resetPointsButton');
   let submitButton = document.getElementById('submitPointsButton');
   let regenerateButton = document.getElementById('regenerateFileButton');
@@ -563,16 +623,59 @@ async function setupChannelPointsUI() {
   submitButton.disabled = true;
   regenerateButton.disabled = true;
 
+  document.getElementById('managedChannelPointsWrapper').textContent = '';
+  document.getElementById('waitingLoader').style.removeProperty('display');
+  document.getElementById('waitingWrapper').style.display = 'flex';
+  document.getElementById('statusWrapper').style.display = 'flex';
+  let statusText = document.getElementById('statusText');
+  statusText.style.removeProperty('display');
+  document.getElementById('statusText').textContent = 'Waiting for Twitch...';
+
+  document.getElementById('managedChannelPointsWrapper').textContent = '';
+}
+
+async function timeout(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function setupChannelPointsUI() {
+  let resetButton = document.getElementById('resetPointsButton');
+  let submitButton = document.getElementById('submitPointsButton');
+  let regenerateButton = document.getElementById('regenerateFileButton');
+
+  // first, set ui to initial state
+  resetChannelPointsUI();
+
   // before loading: ensure reset button will always work
   resetButton.addEventListener('click', setupResetButton);
 
-  // load channel points from Twitch
-  let existingChannelPoints = await TwitchChannelPoints.getRewards(twitchUtils);
-  loadChannelPoints(existingChannelPoints.data || []).then(() => {});
+  // set to loading, & show error if server is not functioning
+  if (await isServerRunning()) {
+    // load channel points from Twitch
+    let existingChannelPoints = await TwitchChannelPoints.getRewards(twitchUtils);
+    loadChannelPoints(existingChannelPoints.data || []).then(() => {
+      document.getElementById('statusWrapper').style.display = 'none';
+    });
 
-  // Enable button behavior
-  submitButton.addEventListener('click', setupSubmitButton);
-  regenerateButton.addEventListener('click', setupRegenerateButton);
+    // Enable button behavior
+    submitButton.addEventListener('click', setupSubmitButton);
+    regenerateButton.addEventListener('click', setupRegenerateButton);
+  }
+}
+
+// return true if active, otherwise display error & return false
+async function isServerRunning() {
+  document.getElementById('waitingWrapper').style.removeProperty('display');
+  let resp = await fetch(`${window.location.origin}/ping`);
+  let statusText = document.getElementById('statusText');
+  if (resp.status === 200) {
+    statusText.textContent = 'Waiting for Twitch...';
+    return true;
+  } else {
+    statusText.textContent = 'Error: Server not running.  Please start server and refresh page.';
+    document.getElementById('waitingLoader').style.display = 'none';
+    return false;
+  }
 }
 
 window.addEventListener('load', setupChannelPointsUI, false);

@@ -22,7 +22,7 @@ input:invalid, .errorHighlight {
   box-shadow: 0px 0px 0px 2px red;
 }
 
-#waitingWrapper {
+#waitingWrapper, #statusWrapper {
   display: flex;
   flex-direction: column;
   align-items: center;

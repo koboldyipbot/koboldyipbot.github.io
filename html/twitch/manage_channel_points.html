@@ -36,8 +36,10 @@
             <li>DO NOT EDIT THE TITLE OF THE REWARD REMOTELY.  Everything else can be edited remotely, if needed.</li>
         </ol>
 
+        <div id="statusWrapper">
+            <p id="statusText">Waiting for Twitch...</p>
+        </div>
         <div id="waitingWrapper">
-            <p>Waiting for Twitch...</p>
             <div id="waitingLoader"></div>
         </div>
         <div id="managedChannelPointsOuterWrapper">
@@ -49,7 +51,7 @@
         <div id="buttonsWrapper" class="buttons">
             <input id="submitPointsButton" type="button" value="Submit Channel Point Redemptions" disabled />
             <input id="resetPointsButton" type="button" value="Reset Channel Point Redemptions" />
-            <input id="regenerateFileButton" type="button" value="Regenerate Channel Points File" disabled />
+            <input id="regenerateFileButton" type="button" value="Regenerate Channel Points File" disabled style="display: none;" />
         </div>
         <div id="confirmButtonsWrapper" style="display: none;">
         </div>

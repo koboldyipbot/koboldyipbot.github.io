@@ -217,9 +217,8 @@ export class TwitchChannelPoints {
 
   /**
    * API-specific method for getting Twitch Rewards, which does *not* guarantee sorted order.
-   * Only use this if you're not managing channel points via manage_channel_points.html
    */
-  static async getRewardsAPI(twitchUtils, appManagedRewardsOnly = true) {
+  static async getRewards(twitchUtils, appManagedRewardsOnly = true) {
     let urlParams = new URLSearchParams();
     urlParams.append('broadcaster_id', twitchUtils.auth.channelID);
     urlParams.append('only_manageable_rewards', appManagedRewardsOnly);
@@ -227,25 +226,6 @@ export class TwitchChannelPoints {
     return await twitchUtils.doTwitchAPIBasicGET(
       'https://api.twitch.tv/helix/channel_points/custom_rewards', urlParams
     );
-  }
-
-  /**
-   *  Returns rewards mapped by ID, default title, and the title stored on Twitch's servers.
-   */
-  static async getRewards(twitchUtils) {
-    let baseRewards = await TwitchChannelPoints.getRewardsAPI(twitchUtils, true);
-    let rewardMap = await TwitchChannelPoints.getLocalRewardMap();
-
-    let retMap = {
-      id: {},
-      defaultName: {},
-      remoteName: {}
-    };
-    for (let i = 0; i < baseRewards.data.length; i++) {
-      let reward = baseRewards.data[i];
-      retMap.id[reward.id] = reward;
-      retMap.defaultName[reward.id] = reward;
-    }
   }
 
   static async deleteReward(twitchUtils, rewardID) {
@@ -259,8 +239,23 @@ export class TwitchChannelPoints {
   }
 
   static async getLocalRewardMap() {
-    let resp = await fetch(`${window.location.origin}/managed/channelPoints.json`, {method: 'GET'});
-    return await resp.json();
+    let resp = await fetch(`${window.location.origin}/api/channel_points`, {method: 'GET'});
+    let rewardMap = await resp.json();
+    // validate rewardMap structure, otherwise return empty map & treat as if uninitialized
+    if (!rewardMap || !rewardMap.rewards || !rewardMap.titleMap) {
+      return {
+        rewards: {},
+        titleMap: {}
+      };
+    }
+    return rewardMap;
+  }
+
+  static async resetLocalRewardMap() {
+    let resp = await fetch(`${window.location.origin}/api/channel_points`, {method: 'DELETE'});
+    if (!resp.ok) {
+      throw new Exception('Something went wrong reseting the local reward map - make sure the server is running.');
+    }
   }
 
   async markRewardFulfilled(rewardId, eventId) {
