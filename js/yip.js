@@ -1,58 +1,13 @@
 import {ObjectPool} from 'objectPool';
 import {AudioPlayer} from 'audioPlayer'; // TODO: Build pitch shift + convert to using AudioPlayer
 
-export function registerChannelPoints(channelPoints) {
-  channelPoints.registerFunctionById(
-    '01567137-cc69-4afa-b8d1-227184b548d2',
-    angelYip
-  );
-  channelPoints.registerFunctionById(
-    '071d2b19-a8c1-4d2c-9546-e245950220a5',
-    songOfStormsYip
-  );
-  channelPoints.registerFunctionById(
-    '0e8d86c7-dfb9-461c-a6cc-f570733ff5bd',
-    blindedYip
-  );
-  channelPoints.registerFunctionById(
-    '48d4f91f-6eea-47c3-a2ec-40bdd2f787fd',
-    yipShanty2Yip
-  );
-  channelPoints.registerFunctionById(
-    '668bbdba-77cb-4a60-ba33-41aa39ff5ba1',
-    marioYip
-  );
-  channelPoints.registerFunctionById(
-    '75e2696f-70c7-4f7b-96ea-01f299da4746',
-    chargeYip
-  );
-  channelPoints.registerFunctionById(
-    '7ee7a094-4ae2-4dc8-9819-5fab5d33e2f5',
-    sandstormYip
-  );
-  channelPoints.registerFunctionById(
-    '9b250ae9-2bed-489e-a478-0d215bb6a52a',
-    yaketyYip
-  );
-  channelPoints.registerFunctionById(
-    'da2dd1d3-498f-4c9e-8760-461046f6308e',
-    koboldTownYip
-  );
-  channelPoints.registerFunctionById(
-    'ef1eab01-6a47-4253-a099-353dcbe1ea1e',
-    girlInTheTowerYip
-  );
-  channelPoints.registerFunctionById(
-    'f8ab5c57-65bc-425f-8150-82a71fcd20a2',
-    sansYip
-  );
-}
-
 var baseYip = new Audio("sounds/yip.mp3");
 var c4Yip = new Audio("sounds/yipc4.mp3");
 var c3Yip = new Audio("sounds/yip2.mp3");
 
 var forceC3Yip = false;
+
+var last_anim;
 
 
 function createYipSpan() {
@@ -172,13 +127,13 @@ function reset_yip() {
   state.isYipping = false;
 }
 
-function marioYip() {
+export function marioYip() {
   playSong([
     65, 65, 65, 61, 65, 68, 56
     ]);
 }
 
-function girlInTheTowerYip() {
+export function girlInTheTowerYip() {
   playSong([
     59.6,
     61.3,
@@ -199,7 +154,7 @@ function girlInTheTowerYip() {
     ]);
 }
 
-function chargeYip() {
+export function chargeYip() {
   playSong([
     [55, 200],
     [60, 200],
@@ -210,7 +165,7 @@ function chargeYip() {
     ]);
 }
 
-function sansYip() {
+export function sansYip() {
   playSong([
     [62, 200],
     [62, 200],
@@ -219,7 +174,7 @@ function sansYip() {
     ]);
 }
 
-function yaketyYip() {
+export function yaketyYip() {
   playSong([
     [62,100],[63,100],[64,100],
     [67,200],[67,200],[64,100],[62,100],[58,100],[59,100],[62,100],[59,100],[64,200],[62,100],[59,100],[57,100],[59,100],
@@ -233,7 +188,7 @@ function yaketyYip() {
     ]);
 }
 
-function yipShanty2Yip() {
+export function yipShanty2Yip() {
   playSong([
     [69, 300], [64, 150], [62, 150], [61, 450], [61, 150], [62, 150], [64, 150], [66, 150], [68, 150], [64, 600], 
     [66, 300], [64, 150], [62, 150], [61, 300], [61, 300], [59, 300], [61, 300], [62, 600], 
@@ -250,7 +205,7 @@ function yipShanty2Yip() {
     ]);
 }
 
-function sandstormYip() {
+export function sandstormYip() {
   var w = 1600;
   var h = w/2;
   var q = h/2;
@@ -281,7 +236,7 @@ e  f  g  a  b  c  d  e  f  g  a  b  c  d  e  f  g
         
 */
 
-function blindedYip() {
+export function blindedYip() {
     // 150 bpm, 1600 ms per bar
   playSong([
     [62, 800], [62, 600], [60, 200], 
@@ -416,8 +371,8 @@ export function angelYip() {
   var originalImage1 = config.image1;
   var originalImage2 = config.image2;
 
-  config.image1 = "images/yip_plug1.png";
-  config.image2 = "images/yip_plug2.png";
+  config.image1 = "images/yipbot/yip_plug1.png";
+  config.image2 = "images/yipbot/yip_plug2.png";
 
   function finishFunc() {
     config.image1 = originalImage1;
@@ -428,7 +383,7 @@ export function angelYip() {
 
 }
 
-function koboldTownYip() {
+export function koboldTownYip() {
     // https://jummbus.bitbucket.io/#j5N0dKobold%20Townn520s6k0l00e03t1Ua7g03j0ar1O_U00000000000000i0o43534T5v0sud3f173q050Oa0d230HVxh90000000000h0E0T5v0hu42f0000qwB16110Oa0d030H_RBHBziiii9998h0E1b7T0v0gu86f0000q0B1900Oa0d350w6h3E1b9T5v0aua1f062ge2ec2f02j01960me00q8740Oa7ld380HT-Iqijriiiih99h0E0T5v0jud2f163q8720Oa70d230HU0000000000000h0E0T4v0guf0f1a0q050Oa0z6666ji8k8k3jSBKSJJAArriiiiii07JCABrzrrrrrrr00YrkqHrsrrrrjr005zrAqzrjzrrqr1jRjrqGGrrzsrsA099ijrABJJJIAzrrtirqrqjqixzsrAjrqjiqaqqysttAJqjikikrizrHtBJJAzArzrIsRCITKSS099ijrAJS____Qg99habbCAYrDzh00E0T4v0eu04f010w400qw02c0z777777777777S-JIAArrrrrqiiii-JIAArrrrrqiiii-JIAArrrrrqiiii-JIAArrrrrqiiii-JIAArrrrrqiiii-JIAArrrrrqiiii-JIAArrrrrqiiii-JIAArrrrrqiiii-JIAArrrrrqiiii-JIAArrrrrqiiii-JIAArrrrrqiiii-JIAArrrrrqiiiiE0b4zgi4N8j4xci4N4i000p2cTFAu09B-5Od38U30RGl79AukQ61V6xAIzlGlqei8Y1Q6iOtfaV39p6NAifbq38VixwmhEQqZtcRZaCbKxp4myb02QiCAbh5F2M8I2kQhq8I2b02U4kQhqgJcmybhaq0JgmGbh5EBdomKbExqgJ4mAbh5F2QhqgJ4mAbj5F2QxqgJgmybx1jmaqhj9yRNkPFZsmmnUpD39B-zhOkpp2zAoOj8Za1V4zp6MFp2cIziOcpraBOAiJIqSjBf8QYzeuOHtOInat2ziFSCbEriCaqsFPd6yyDcFE3xraqp7b9jkBmFj13FcFjEFWSaqGtRzhHORkFINFgQqespd7t-zQkQVjCqd2sVBd2at35w4vb6XIoNskQVjCqd2sVBd2ea6boNz1yQVPCkyOO_3cUpcLQqeizb8ksz6ip7Fgf8Ar8S5b8hBAqmhzbpkKkylJzmOsFV6DApPSlo0FAua17cV71At8zF4t8zF4ta1N48VA8Wp7i8Wh7i8Wh7iFqwzwOe38Wh7i8Wh7i8Wk3opHXfQOFQ8QFRzeDS_dvrYMxxGTCzGVjGVEWKsvElBdjfhZ1Ebjdv63FdCkAGcZeqj9jLpwFB--fb-WjOdcn9yMoI31POeCb0yRaAYzG2QxqliCfJG52xgEiB2xgEka52xgEk9qxgEka02ChyWx8kq52LhEkal6xgFkt1gFkq52BhEka52waCa4q0KgQhBM1BQjbEQqd40FAo0kGd8WuziEQFvhFkqhvhFkqhHWaBhF5Z6BgEBZ2zhFq8zEkGd8LEQGd8LEQJ5iEQGdaziEQGdaxhEkt0hQ2eyhQ2eAhQ3wM0
 
     /* 200 bpm, 1200 ms per bar */
@@ -479,7 +434,7 @@ function koboldTownYip() {
 
 }
 
-function songOfStormsYip() {
+export function songOfStormsYip() {
     // https://musescore.com/user/8577956/scores/6110030
 
     /* 105 bpm, 2285 ms per bar */
@@ -560,6 +515,282 @@ function songOfStormsYip() {
   playSong(preamble.concat(line1).concat(line2)); // .concat(line2).concat(line3).concat(line4));
 
 }
+
+export function oneWingedKoboldYip() {
+    // https://musescore.com/user/61101373/scores/34830677
+
+    /* 120 bpm, 2000 ms per bar */
+  var whole = 2000;
+  var half = whole/2;
+  var quarter = half/2;
+  var eighth = quarter/2;
+  var tripletEighth = quarter/3;
+  var mixedEighthUnit = quarter/6;
+  var sixteenth = eighth/2;
+  var tripletSixteenth = eighth/3;
+  var mixedSixteenthUnit = eighth/6;
+  // var sextupletSixteenth = tripletSixteenth;
+
+
+  // sixteenth = 3 eighth / 6
+  // tripletSxt = 2 eighth / 6
+  // tripletEighth = 4 eighth / 6
+
+  /**
+   * 86
+   * 84  -----  
+   * 83
+   * 81  -----
+   * 79
+   * 78# ------- 
+   * 76
+   * 74  -------
+   * 72
+   * 71  -------
+   * 69
+   * 67  -------
+   * 66#
+   * 64  -------
+   * 62
+   * 60  -----
+   * 59
+   * 57  -------
+   * 55
+   * 54# -------
+   * 52
+   * 50  -------
+   * 48
+   * 47  -------
+   * 45
+   * 43  -------
+   * 41
+   * 40    -----  
+   * 38
+   * 36    -----
+   * 35
+   * 33    -----  
+   * 31
+   * 30#   -----
+   * 28
+   */
+
+  // 0: triplet 16th and reg 8th
+  // 2: triplet 16th
+  // 6: 2x reg 8th
+
+  // 4/4
+
+  var line1 = [
+    [68, 0], [71, 0], [62, 0], [64, 0], [40, 0], [28, quarter], [68, 0], [71, 0], [62, 0], [64, 0], [52, 0], [40, quarter], [68, 0], [71, 0], [62, 0], [64, 0], [40, 0], [28, quarter], [68, 0], [71, 0], [62, 0], [64, 0], [52, 0], [40, quarter],
+    [68, 0], [71, 0], [62, 0], [64, 0], [40, 0], [28, quarter], [68, 0], [71, 0], [62, 0], [64, 0], [52, 0], [40, quarter], [68, 0], [71, 0], [62, 0], [64, 0], [40, 0], [28, quarter], [68, 0], [71, 0], [62, 0], [64, 0], [52, 0], [40, quarter],
+    // first triplet
+    [75, 0], [71, 0], [74, tripletSixteenth], [75, tripletSixteenth], [76, tripletSixteenth], [69, 0], [76, 0], [76, eighth], 
+    // second triplet
+    [77, 0], [71, 0], [75, mixedSixteenthUnit*2], [75, mixedSixteenthUnit], [76, mixedSixteenthUnit], [76, mixedSixteenthUnit*2], [69, 0], [74, eighth],
+    // third triplet
+    [76, 0], [71, 0], [75, tripletSixteenth], [75, tripletSixteenth], [76, tripletSixteenth], [74, 0], [69, 0], [76, eighth], 
+    // fourth triplet
+    [75, 0], [71, 0], [75, tripletSixteenth], [75, tripletSixteenth], [76, tripletSixteenth], [76, 0], [78, 0], [76, eighth],
+    // fifth triplet
+    [75, 0], [71, 0], [74, tripletSixteenth], [75, tripletSixteenth], [76, tripletSixteenth], [69, 0], [76, 0], [76, eighth], 
+    // sixth triplet
+    [77, 0], [71, 0], [75, mixedSixteenthUnit*2], [75, mixedSixteenthUnit], [76, mixedSixteenthUnit], [76, mixedSixteenthUnit*2], [69, 0], [74, eighth],
+    // seventh triplet
+    [76, 0], [71, 0], [75, tripletSixteenth], [75, tripletSixteenth], [76, tripletSixteenth], [74, 0], [69, 0], [76, eighth], 
+    // eighth triplet
+    [78, 0], [76, 0], [75, tripletSixteenth], [75, tripletSixteenth*2], [76, 0], [74, eighth]
+  ];
+
+  var line2 = [
+    [68, 0], [71, 0], [62, 0], [64, 0], [40, 0], [28, quarter], [68, 0], [71, 0], [62, 0], [64, 0], [52, 0], [40, quarter], [68, 0], [71, 0], [62, 0], [64, 0], [40, 0], [28, quarter], [68, 0], [71, 0], [62, 0], [64, 0], [52, 0], [40, quarter],
+    [68, 0], [71, 0], [62, 0], [64, 0], [40, 0], [28, quarter], [68, 0], [71, 0], [62, 0], [64, 0], [52, 0], [40, quarter], [68, 0], [71, 0], [62, 0], [64, 0], [40, 0], [28, quarter], [68, 0], [71, 0], [62, 0], [64, 0], [52, 0], [40, quarter],
+    // first beat of bar
+    [28, 0], [40, 0], [83, tripletSixteenth], [84, tripletSixteenth], [83, tripletSixteenth], [82, tripletSixteenth], [83, tripletSixteenth], [82, tripletSixteenth],
+    // second beat of bar
+    [40, 0], [52, 0], [81, tripletSixteenth], [82, tripletSixteenth], [81, tripletSixteenth], [79, tripletSixteenth], [81, tripletSixteenth], [79, tripletSixteenth],
+    // third beat of bar
+    [28, 0], [40, 0], [83, tripletSixteenth], [84, tripletSixteenth], [83, tripletSixteenth], [82, tripletSixteenth], [83, tripletSixteenth], [82, tripletSixteenth],
+    // fourth beat of bar
+    [40, 0], [52, 0], [81, tripletSixteenth], [82, tripletSixteenth], [81, tripletSixteenth], [79, tripletSixteenth], [81, tripletSixteenth], [79, tripletSixteenth]
+  ];
+
+  var line3 = [
+    // bar 1
+    // first beat of bar
+    [28, 0], [40, 0], [83, tripletSixteenth], [84, tripletSixteenth], [83, tripletSixteenth], [82, tripletSixteenth], [83, tripletSixteenth], [82, tripletSixteenth],
+    // second beat of bar
+    [40, 0], [52, 0], [81, tripletSixteenth], [82, tripletSixteenth], [81, tripletSixteenth], [79, tripletSixteenth], [81, tripletSixteenth], [79, tripletSixteenth],
+    // third beat of bar
+    [28, 0], [40, 0], [78, tripletSixteenth], [79, tripletSixteenth], [78, tripletSixteenth], [76, tripletSixteenth], [78, tripletSixteenth], [76, tripletSixteenth],
+    // fourth beat of bar
+    [40, 0], [52, 0], [75, tripletSixteenth], [76, tripletSixteenth], [75, tripletSixteenth], [71, tripletSixteenth], [72, tripletSixteenth], [71, tripletSixteenth],
+    // bar 2
+    [28, 0], [40, 0], [64, 0], [68, 0], [71, 0], [74, 0], [76, quarter], [40, 0], [52, 0], [64, 0], [68, 0], [71, 0], [74, 0], [76, quarter], [28, 0], [40, 0], [64, 0], [68, 0], [71, 0], [74, 0], [76, eighth], [40, 0], [52, 0], [62, tripletSixteenth], [63, tripletSixteenth], [64, tripletSixteenth],
+    // bar 4
+    [28, 0], [40, 0], [58, 0], [70, eighth], [67, eighth], [40, 0], [52, eighth], [64, eighth], [28, 0], [40, quarter], [40, 0], [52, eighth], [64, eighth]
+  ];
+
+  var line4 = [
+    // bar 1
+    [28, 0], [40, 0], [63, eighth], [64, eighth], [40, 0], [52, 0], [66, quarter], [28, 0], [40, 0], [60, quarter], [40, 0], [52, quarter], 
+    // bar 2
+    [28, 0], [40, eighth], [79, 0], [88, sixteenth], [76, 0], [82, sixteenth], [40, 0], [52, 0], [75, 0], [81, eighth], [79, 0], [88, sixteenth], [76, 0], [83, sixteenth], [28, 0], [40, 0], [74, 0], [81, eighth], [62, tripletSixteenth], [63, tripletSixteenth], [64, tripletSixteenth], [40, 0], [52, 0], [58, 0], [70, eighth], [62, tripletSixteenth], [63, tripletSixteenth], [64, tripletSixteenth],
+    // bar 3
+    [28, 0], [40, 0], [58, 0], [70, quarter], [40, 0], [52, quarter], [28, 0], [40, eighth], [79, 0], [88, sixteenth], [76, 0], [82, sixteenth], [40, 0], [52, 0], [75, 0], [81, eighth], [79, 0], [88, sixteenth], [76, 0], [83, sixteenth]
+  ];
+
+  var line5 = [
+    // bar 1
+    [28, 0], [40, 0], [75, 0], [81, quarter], [40, 0], [52, quarter], [28, 0], [40, eighth], [79, 0], [88, sixteenth], [76, 0], [82, sixteenth], [40, 0], [52, 0], [74, 0], [81, quarter],
+    // bar 2
+    [28, 0], [40, 0], [66, quarter], [40, 0], [52, 0], [67, tripletEighth], [67, tripletEighth], [67, tripletEighth], [28, 0], [40, 0], [69, quarter], [40, 0], [52, 0], [71, tripletEighth], [71, tripletEighth], [71, tripletEighth],
+    // bar 3
+    [28, 0], [40, 0], [72, quarter], [40, 0], [52, 0], [71, tripletEighth], [71, tripletEighth], [71, tripletEighth], [28, 0], [40, 0], [70, quarter], [40, 0], [52, 0], [71, tripletEighth], [71, tripletEighth], [71, tripletEighth],
+    // bar 4
+    [28, 0], [40, 0], [73, quarter], [40, 0], [52, 0], [71, tripletEighth], [71, tripletEighth], [71, tripletEighth], [28, 0], [40, 0], [74, quarter], [40, 0], [52, 0], [71, tripletEighth], [71, tripletEighth], [71, tripletEighth]
+  ];
+
+  var line6 = [
+    // bar 1
+    [28, 0], [40, 0], [76, quarter], [40, 0], [52, 0], [71, tripletEighth], [71, tripletEighth], [71, tripletEighth], [28, 0], [40, 0], [70, quarter], [40, 0], [52, 0], [71, tripletEighth], [71, tripletEighth], [71, tripletEighth],
+    // bar 2
+    [28, 0], [40, 0], [54, sixteenth], [55, sixteenth], [58, sixteenth], [66, sixteenth], [40, 0], [52, 0], [64, quarter], [28, 0], [40, quarter], [40, 0], [52, eighth], [61, sixteenth], [63, sixteenth],
+    // bar 3
+    [28, 0], [40, 0], [64, eighth], [66, eighth], [40, 0], [52, 0], [64, eighth], [63, eighth], [28, 0], [40, 0], [61, eighth], [60, eighth], [40, 0], [52, 0], [58, eighth], [56, eighth],
+    // bar 4 -- 7/8
+    [38, 0], [50, 0], [62, eighth], [57, eighth], [58, eighth], [69, eighth], [68, eighth], [63, eighth], [34, 0], [46, 0], [73, eighth]
+  ];
+
+  var line7 = [
+    // bar 1
+    [33, 0], [45, 0], [72, eighth], [67, eighth], [42, 0], [54, 0], [68, eighth], [75, eighth], [41, 0], [53, 0], [74, eighth], [69, eighth], [39, 0], [51, 0], [79, eighth], 
+    // bar 2
+    [38, 0], [50, 0], [78, eighth], [73, eighth], [31, 0], [43, 0], [74, eighth], [82, eighth], [33, 0], [45, 0], [81, eighth], [76, eighth], [34, 0], [46, 0], [77, eighth],
+    // bar 3
+    [35, 0], [47, 0], [85, quarter], [35, 0], [47, quarter], [35, 0], [47, quarter], [35, 0], [47, quarter], 
+    // bar 4
+    [35, 0], [47, quarter], [35, 0], [47, quarter], [35, 0], [47, quarter], [35, 0], [47, quarter]
+  ];
+
+  var line8 = [
+    // bar 1 - sextuplet 1
+    [38, 0], [50, 0], [81, tripletSixteenth], [82, tripletSixteenth], [83, tripletSixteenth], [85, tripletSixteenth], [85, tripletSixteenth], [86, tripletSixteenth],
+    // bar 1 - sextuplet 2
+    [50, 0], [62, 0], [87, tripletSixteenth], [86, tripletSixteenth], [85, tripletSixteenth], [84, tripletSixteenth], [83, tripletSixteenth], [82, tripletSixteenth],
+    // bar 1 - sextuplet 3
+    [38, 0], [50, 0], [81, tripletSixteenth], [82, tripletSixteenth], [83, tripletSixteenth], [84, tripletSixteenth], [85, tripletSixteenth], [86, tripletSixteenth],
+    // bar 1 - sextuplet 4
+    [50, 0], [62, 0], [88, tripletSixteenth], [86, tripletSixteenth], [85, tripletSixteenth], [84, tripletSixteenth], [83, tripletSixteenth], [82, tripletSixteenth]
+  ];
+
+  var line9bar1 = line8;
+
+  var line9rest = [
+    // bar 2
+    [38, 0], [50, 0], [62, 0], [65, 0], [69, quarter], [50, 0], [62, quarter], [38, 0], [50, 0], [74, 0], [77, 0], [81, quarter], [50, 0], [62, quarter], 
+    // bar 3
+    [38, 0], [50, 0], [60, 0], [63, 0], [67, quarter], [50, 0], [62, quarter], [38, 0], [50, 0], [72, 0], [75, 0], [79, quarter], [50, 0], [62, quarter]
+  ];
+
+  var line10 = [
+    // bar 1
+    [38, 0], [50, 0], [61, 0], [64, 0], [69, quarter], [50, 0], [62, quarter], [38, 0], [50, 0], [73, 0], [76, 0], [81, quarter], [50, 0], [62, quarter],
+    // bar 2
+    [38, 0], [50, 0], [63, 0], [68, 0], [72, quarter], [50, 0], [62, quarter], [38, 0], [50, 0], [75, 0], [80, 0], [84, quarter], [50, 0], [62, quarter],
+    // bar 3
+    [38, 0], [50, 0], [65, 0], [69, 0], [74, quarter], [50, 0], [62, quarter], [38, 0], [50, 0], [77, 0], [81, 0], [86, quarter], [50, 0], [62, quarter],
+    // bar 4
+    [38, 0], [50, 0], [63, 0], [66, 0], [67, quarter], [50, 0], [62, quarter], [38, 0], [50, 0], [75, 0], [78, 0], [82, quarter], [50, 0], [62, quarter],
+    // bar 5
+    [38, 0], [50, 0], [60, 0], [65, 0], [69, quarter], [50, 0], [62, quarter], [38, 0], [50, 0], [72, 0], [77, 0], [81, quarter], [50, 0], [62, quarter],
+    // bar 6
+    [38, 0], [50, 0], [66, 0], [71, 0], [75, quarter], [50, 0], [62, quarter], [38, 0], [50, 0], [78, 0], [83, 0], [87, quarter], [50, 0], [62, quarter]
+  ];
+
+  var line11 = [
+    // bar 1
+    [69, 0], [65, 0], [62, 0], [57, 0], [45, eighth], [50, eighth], [69, 0], [65, 0], [62, 0], [50, eighth], [50, eighth], [69, 0], [65, 0], [62, 0], [50, eighth], [68, 0], [64, 0], [62, 0], [50, eighth], [69, 0], [65, 0], [62, 0], [50, eighth], [50, eighth],
+    // bar 2
+    [69, 0], [65, 0], [62, 0], [50, eighth], [69, 0], [65, 0], [62, 0], [50, eighth], [70, 0], [65, 0], [61, 0], [49, eighth], [46, eighth], [69, 0], [65, 0], [62, 0], [45, eighth], [69, 0], [65, 0], [62, 0], [50, eighth], [70, 0], [65, 0], [61, 0], [49, eighth], [46, eighth],
+    // bar 3
+    [69, 0], [65, 0], [62, 0], [57, 0], [45, eighth], [50, eighth], [69, 0], [65, 0], [62, 0], [50, eighth], [50, eighth], [69, 0], [65, 0], [62, 0], [50, eighth], [68, 0], [64, 0], [62, 0], [50, eighth], [69, 0], [65, 0], [62, 0], [50, eighth], [50, eighth],
+    // bar 4
+    [69, 0], [65, 0], [62, 0], [50, eighth], [69, 0], [65, 0], [62, 0], [50, eighth], [70, 0], [65, 0], [61, 0], [49, eighth], [46, eighth], [69, 0], [65, 0], [62, 0], [45, eighth], [69, 0], [65, 0], [62, 0], [50, eighth], [70, 0], [65, 0], [61, 0], [49, eighth], [46, eighth]
+  ];
+
+  var line12 = [
+    // bar 1
+    [77, 0], [65, 0], [53, 0], [41, eighth], [77, 0], [65, 0], [51, 0], [39, eighth], [74, 0], [41, 0], [50, 0], [38, eighth], [62, 0], [50, eighth], [62, 0], [50, eighth], [69, 0], [65, 0], [62, 0], [50, eighth], [69, 0], [65, 0], [62, 0], [50, eighth], [69, 0], [65, 0], [62, 0], [50, eighth], 
+    // bar 2
+    [67, 0], [64, 0], [53, 0], [41, eighth], [67, 0], [64, 0], [53, 0], [41, eighth], [70, 0], [67, 0], [53, 0], [41, eighth], [70, 0], [67, 0], [53, 0], [41, eighth], [69, 0], [65, 0], [53, 0], [41, eighth], [53, 0], [41, eighth], [67, 0], [64, 0], [53, 0], [41, eighth], [70, 0], [67, 0], [53, 0], [41, eighth], 
+    // bar 3
+    [77, 0], [65, 0], [53, 0], [41, eighth], [77, 0], [65, 0], [51, 0], [39, eighth], [74, 0], [41, 0], [50, 0], [38, eighth], [62, 0], [50, eighth], [62, 0], [50, eighth], [69, 0], [65, 0], [62, 0], [50, eighth], [69, 0], [65, 0], [62, 0], [50, eighth], [69, 0], [65, 0], [62, 0], [50, eighth], 
+    // bar 4
+    [67, 0], [64, 0], [53, 0], [41, eighth], [67, 0], [64, 0], [53, 0], [41, eighth], [70, 0], [67, 0], [53, 0], [41, eighth], [70, 0], [67, 0], [53, 0], [41, eighth], [69, 0], [65, 0], [53, 0], [41, eighth], [53, 0], [41, eighth], [67, 0], [64, 0], [53, 0], [41, eighth], [70, 0], [67, 0], [53, 0], [41, eighth]
+  ];
+
+
+  // triplet 8th: quarter/3 -- 2q/6
+  // reg 8th: quarter/2     -- 3q/6
+
+  // 0: trip 8th + reg 8th
+  // 2: trip 8th
+  // 3: reg 8th
+  // 4: trip 8th
+
+  var line13 = [
+    // bar 1
+    [69, 0], [65, 0], [62, 0], [57, 0], [50, quarter], [69, 0], [65, 0], [62, 0], [45, tripletEighth], [47, tripletEighth], [49, tripletEighth], [69, 0], [65, 0], [62, 0], [50, eighth], [68, 0], [64, 0], [62, 0], [50, eighth], [69, 0], [65, 0], [62, 0], [50, eighth], [50, eighth],
+    // bar 2
+    [69, 0], [65, 0], [62, 0], [50, eighth], [69, 0], [65, 0], [62, 0], [50, eighth], [70, 0], [65, 0], [61, 0], [49, mixedEighthUnit*2], [70, mixedEighthUnit], [46, mixedEighthUnit], [74, tripletEighth], [77, 0], [69, 0], [45, eighth], [69, 0], [65, 0], [62, 0], [50, eighth], [74, 0], [70, 0], [65, 0], [61, 0], [49, eighth], [70, 0], [46, eighth],
+    // bar 3
+    [69, 0], [65, 0], [62, 0], [57, 0], [50, quarter], [69, 0], [65, 0], [62, 0], [45, tripletEighth], [47, tripletEighth], [49, tripletEighth], [69, 0], [65, 0], [62, 0], [50, eighth], [68, 0], [64, 0], [62, 0], [50, eighth], [69, 0], [65, 0], [62, 0], [50, eighth], [50, eighth],
+    // bar 4
+    [69, 0], [65, 0], [62, 0], [50, eighth], [69, 0], [65, 0], [62, 0], [50, eighth], [70, 0], [65, 0], [61, 0], [49, eighth], [46, eighth], [69, 0], [65, 0], [62, 0], [45, eighth], [69, 0], [65, 0], [62, 0], [50, eighth], [70, 0], [65, 0], [61, 0], [49, eighth], [46, eighth]
+  ];
+
+  var line14 = [
+    // bar 1
+    [77, 0], [65, 0], [53, 0], [41, eighth], [77, 0], [65, 0], [51, 0], [39, eighth], [74, 0], [41, 0], [50, 0], [38, eighth], [50, eighth], [62, eighth], [69, 0], [65, 0], [62, eighth], [81, 0], [74, 0], [69, 0], [65, 0], [62, mixedEighthUnit*2], [81, 0], [74, mixedEighthUnit], [69, 0], [65, 0], [62, mixedEighthUnit], [79, 0], [74, tripletEighth],
+    // bar 2
+    [77, 0], [74, 0], [67, 0], [64, 0], [62, eighth], [67, 0], [64, 0], [62, eighth], [70, 0], [67, 0], [62, eighth], [70, 0], [67, 0], [62, eighth], [69, 0], [65, 0], [62, quarter], [67, 0], [64, 0], [62, eighth], [70, 0], [67, 0], [62, 0],
+    // bar 3
+    [77, 0], [65, 0], [53, 0], [41, eighth], [77, 0], [65, 0], [51, 0], [39, eighth], [74, 0], [62, 0], [50, 0], [38, eighth], [50, eighth], [62, eighth], [69, 0], [65, 0], [62, eighth], [86, 0], [77, 0], [69, 0], [65, 0], [62, mixedEighthUnit*2], [86, 0], [77, mixedEighthUnit], [69, 0], [65, 0], [62, mixedEighthUnit], [81, 0], [74, tripletEighth],
+    // bar 4
+    [86, 0], [77, 0], [74, 0], [67, 0], [64, 0], [62, eighth], [67, 0], [64, 0], [62, eighth], [70, 0], [67, 0], [62, eighth], [70, 0], [67, 0], [62, eighth], [69, 0], [65, 0], [62, quarter], [67, 0], [64, 0], [62, eighth], [70, 0], [67, 0], [62, 0],
+  ];
+
+  var finish = [
+    [77, 0], [65, eighth], [77, 0], [65, eighth], [74, 0], [62, whole]
+  ];
+
+  // let finalSong = finish;
+  let finalSong = line1.concat(line2).concat(line3).concat(line4).concat(line5).concat(line6).concat(line7).concat(line8).concat(line9bar1).concat(line9rest)
+                  .concat(line10).concat(line11).concat(line12).concat(line13).concat(line14).concat(finish);
+
+  var originalImage1 = config.image1;
+  var originalImage2 = config.image2;
+
+  let yip = document.getElementById('yip');
+  let originalSrc = yip.src;
+  yip.src = "images/yipbot/one_winged_kobold1.png";
+  config.image1 = "images/yipbot/one_winged_kobold1.png";
+  config.image2 = "images/yipbot/one_winged_kobold2.png";
+
+  yip.style.left = '1345px';
+
+  function finishFunc() {
+    yip.src = originalSrc;
+    yip.style.left = '';
+    config.image1 = originalImage1;
+    config.image2 = originalImage2;
+  }
+
+  playSong(finalSong, false, finishFunc);
+
+}
+
+window.oneWingedKoboldYip = oneWingedKoboldYip;
 
 
 export function detokenizeYipSong(song) {
@@ -767,7 +998,7 @@ function cheer_yip(channel, context, msg, self) {
 
 
 function animate_yip() {
-    static_animate_yip();
+  static_animate_yip();
 }
 
 
@@ -777,7 +1008,7 @@ function hiding_animate_yip() {
   var spanElement = yipSpanPool.getElement();
   var span = spanElement.data;
   $("#yip_box").append(span);
-  let last_anim = span;
+  last_anim = span;
 
   var width = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
   var height = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
@@ -834,7 +1065,7 @@ function static_animate_yip() {
   var spanElement = yipSpanPool.getElement();
   var span = spanElement.data;
   $("#yip_box").append(span);
-  let last_anim = span;
+  last_anim = span;
 
   var width = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
   var height = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;

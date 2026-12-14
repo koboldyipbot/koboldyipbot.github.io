@@ -5,8 +5,8 @@ const config = {
     minimumYipGapMilliseconds: 1,
     // image1: "images/yip_plug1.png",
     // image2: "images/yip_plug2.png",
-    image1: "images/yip1.png",
-    image2: "images/yip2.png",
+    image1: "images/yipbot/yip1.png",
+    image2: "images/yipbot/yip2.png",
     // twitchUsername: "kobold_wyx",
     // twitchOAuthPassword: secrets.twitchOAuthPassword, // Official OAuth token generator: https://twitchapps.com/tmi/
     // twitchChannelPoints: secrets.twitchChannelPoints,

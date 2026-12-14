@@ -8,19 +8,19 @@ const opts = {
 };
 
 // Create a client with our options
-const client = new tmi.client(opts);
+// const client = new tmi.client(opts);
 
 // Register our event handlers (defined below)
 // client.on('raw_message', (message) => {
 //   console.log(message.raw);
 //   console.log(message);
 // });
-client.on('message', onMessageHandler);
-client.on('connected', onConnectedHandler);
-client.on('cheer', cheer_yip);
+// client.on('message', onMessageHandler);
+// client.on('connected', onConnectedHandler);
+// client.on('cheer', cheer_yip);
 
 // Connect to Twitch:
-client.connect();
+// client.connect();
 
 function poll_channel_points() {
 
