@@ -1,3 +1,8 @@
+.hiddenElement {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .managedChannelPoints {
   display: grid;
   place-items: stretch;
@@ -5,9 +10,9 @@
     "idHead titleHead titleHead titleHead costHead background_colorHead"
     "idEntry titleEntry titleEntry titleEntry costEntry background_colorEntry"
     ". . is_enabledHead is_enabledEntry should_redemptions_skip_request_queueHead should_redemptions_skip_request_queueEntry"
-    "statusHead . is_user_input_requiredHead is_user_input_requiredEntry . ."
-    "statusEntry . promptHead promptEntry promptEntry promptEntry"
-    ". . is_max_per_stream_enabledHead is_max_per_stream_enabledEntry max_per_streamHead max_per_streamEntry"
+    /*"statusHead . is_user_input_requiredHead is_user_input_requiredEntry . ."*/
+    "statusHead . promptHead promptEntry promptEntry promptEntry"
+    "statusEntry . is_max_per_stream_enabledHead is_max_per_stream_enabledEntry max_per_streamHead max_per_streamEntry"
     ". . is_max_per_user_per_stream_enabledHead is_max_per_user_per_stream_enabledEntry max_per_user_per_streamHead max_per_user_per_streamEntry"
     ". . is_global_cooldown_enabledHead is_global_cooldown_enabledEntry global_cooldown_secondsHead global_cooldown_secondsEntry";
     padding-top: 5px;
@@ -21,7 +26,7 @@
 }
 
 .checkboxEntry {
-  min-width: 71px;
+  min-width: 70px;
 }
 
 
@@ -148,6 +153,7 @@
 #managedChannelPointsOuterWrapper {
   overflow-x: scroll;
 }
+
 #managedChannelPointsWrapper {
   min-width: fit-content;
   width: 100%;

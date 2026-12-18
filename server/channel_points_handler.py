@@ -1,12 +1,20 @@
+#!/usr/bin/env python3
+
 from http import HTTPStatus
 import json
 import os
+import re
+
+# Engine for storing channel points mapping between the reward and the remote Twitch ID
 
 channel_points_file = 'managed/channelPoints.json'
 
+base_path = '/api/channel_points'
+expected_path = re.compile(f'^{base_path}(?:\\?.*|$)', re.IGNORECASE)
+
 
 def matches_path(path):
-    return path == '/api/channel_points'
+    return bool(expected_path.match(path))
 
 
 def do_DELETE(request_handler):
@@ -44,7 +52,6 @@ def do_GET(request_handler):
                 raw_data
             ])
         )
-
 
 
 def do_POST(request_handler):

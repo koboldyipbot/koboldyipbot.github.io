@@ -66,6 +66,7 @@ export class TwitchChannelPoints {
     this.websocketHelper = new TwitchWebsocketHelper(auth, websocketConfig, this);
     this.twitchUtils = getTwitchUtils(auth);
     this.registeredFunctions = {};
+    this.fulfillmentHandling = new Set();
   }
 
   async connect() {
@@ -116,9 +117,13 @@ export class TwitchChannelPoints {
 
       try {
         this.registeredFunctions[rewardId](data);
-        this.markRewardFulfilled(rewardId, eventId);
+        if (this.fulfillmentHandling.has(rewardId)) {
+          this.markRewardFulfilled(rewardId, eventId);
+        }
       } catch (error) {
-        this.markRewardCanceled(rewardId, eventId);
+        if (this.fulfillmentHandling.has(rewardId)) {
+          this.markRewardCanceled(rewardId, eventId);
+        }
       }
     }
   }
@@ -126,14 +131,16 @@ export class TwitchChannelPoints {
   /**
    * Registers the function to the default name of the channel point reward.
    */
-  async registerFunction(defaultRewardTitle, fn) {
+  async registerFunction(defaultRewardTitle, fn, markFullfilment=true) {
     let rewardMap = await TwitchChannelPoints.getLocalRewardMap();
-    let pluginMap = rewardMap[this.plugin];
-    let rewardId = pluginMap[defaultRewardTitle];
+    let rewardId = rewardMap.titleMap[defaultRewardTitle];
     if (!rewardId) {
       throw new Error(`No reward ID mapped to default reward: ${defaultRewardTitle}`);
     }
     this.registeredFunctions[rewardId] = fn;
+    if (markFullfilment) {
+      this.fulfillmentHandling.add(rewardId);
+    }
   }
 
   async registerFunctionById(rewardId, fn) {
@@ -176,6 +183,8 @@ export class TwitchChannelPoints {
 
     if (!is_enabled) {
       body.is_enabled = false;
+    } else {
+      body.is_enabled = true;
     }
 
     if (background_color !== null) {

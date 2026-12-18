@@ -8,6 +8,9 @@ import json
 import pathlib
 
 import channel_points_handler
+import tf_machine_handler
+
+# TODO: break apart handlers into a more efficient path router
 
 class CORSRequestHandler (SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
@@ -39,6 +42,8 @@ class CORSRequestHandler (SimpleHTTPRequestHandler):
     def do_GET(self):
         if channel_points_handler.matches_path(self.path):
             return channel_points_handler.do_GET(self)
+        elif tf_machine_handler.matches_path(self.path):
+            return tf_machine_handler.do_GET(self)
         elif self.path == '/ping':
             return self.handle_ping()
         super().do_GET()
@@ -46,6 +51,8 @@ class CORSRequestHandler (SimpleHTTPRequestHandler):
     def do_POST(self):
         if channel_points_handler.matches_path(self.path):
             return channel_points_handler.do_POST(self)
+        elif tf_machine_handler.matches_path(self.path):
+            return tf_machine_handler.do_POST(self)
         return self.basic_response(HTTPStatus.NOT_FOUND)
 
     def do_DELETE(self):

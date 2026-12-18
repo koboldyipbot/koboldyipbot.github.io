@@ -40,15 +40,19 @@ channelPoints.registerFunction(
     }
 
     document.dispatchEvent(new TFAvatarChangeEvent(username, code));
-  }
+  },
+  false
 );
 // Drop Avatar Reward
 channelPoints.registerFunction(
   DEFAULT_MANAGED_CHANNEL_POINT_REWARDS.tf_machine[1].title,
   (data) => {
+    console.log(`firing ${DEFAULT_MANAGED_CHANNEL_POINT_REWARDS.tf_machine[1].title}!`);
+    console.log(data);
     let username = data.payload.event.user_name;
     tfMachineBucketQueue.enqueue(username);
-  }
+  },
+  false
 );
 
 
@@ -110,6 +114,7 @@ $('document').ready(function(){
     tfMachineBucketQueue.enabled = true;
   })
   twitchChat.connect();
+  channelPoints.connect();
     console.debug('initializing physics');
 
     // module aliases
@@ -312,8 +317,6 @@ async function tfMachineDropUser(username) {
         Composite = Matter.Composite,
         Events = Matter.Events,
         Constraint = Matter.Constraint;
-
-    console.log('oh?')
 
     let pfpBaseUrl = await twitchUtils.getTwitchProfilePictureURL(username);
     let tfAvatar = new TFAvatar(username);

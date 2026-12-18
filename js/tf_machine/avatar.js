@@ -112,8 +112,12 @@ export class TFAvatar {
     code = code || null;
 
     if (code === null && that.username !== null) {
-      code = loadCode(that.username);
+      code = await loadCode(that.username);
+      if (code.length === 0) {
+        return await that.randomizeCharacter(that.username);
+      }
     } else if (code === null) {
+      // no user - default username
       code = Array.from({length: TFMachineBase.CHOOSABLE_CATEGORIES.length}, () => { return "0100" }).join("");
     }
 

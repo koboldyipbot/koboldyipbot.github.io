@@ -11,6 +11,7 @@ const VALID_COLOR_CODE = /^#[\da-fA-F]{6}$/
 let formGenerators = {};
 
 window.formGenerators = formGenerators;
+window.rewards = [];
 
 class FormEntryGenerator {
   static STATUS_NOCHANGE = 'No changes made.';
@@ -108,8 +109,14 @@ class FormEntryGenerator {
     managedChannelPointsEntry.appendChild(this.backgroundColor);
     managedChannelPointsEntry.appendChild(this.isUserInputRequiredHead);
     managedChannelPointsEntry.appendChild(this.isUserInputRequired);
-    // managedChannelPointsEntry.appendChild(this.promptHead);
-    // managedChannelPointsEntry.appendChild(this.prompt);
+    this.isUserInputRequiredHead.classList.add('hiddenElement');
+    this.isUserInputRequired.classList.add('hiddenElement');
+    managedChannelPointsEntry.appendChild(this.promptHead);
+    managedChannelPointsEntry.appendChild(this.prompt);
+    if (!this.defaultReward.prompt) {
+      this.promptHead.classList.add('hiddenElement');
+      this.prompt.classList.add('hiddenElement');
+    }
     managedChannelPointsEntry.appendChild(this.isMaxPerStreamEnabledHead);
     managedChannelPointsEntry.appendChild(this.isMaxPerStreamEnabled);
     managedChannelPointsEntry.appendChild(this.maxPerStreamHead);

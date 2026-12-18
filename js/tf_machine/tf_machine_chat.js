@@ -1,4 +1,5 @@
 import {TwitchChat} from 'twitchChat';
+import {config as TFMachineConfig} from tfMachineConfig;
 
 export class TFMachineChat extends TwitchChat {
   constructor (tfMachineQueue) {
@@ -14,14 +15,32 @@ export class TFMachineChat extends TwitchChat {
     let command = commandArr[0].trim();
 
 
-    if (commandArr[0] === "!tfmachine" && isMod) {
-      console.log(`DEBUG: commandArr: ${JSON.stringify(commandArr)}`);
+    if (command === "!tfmachine" && isMod) {
+      // console.log(`DEBUG: commandArr: ${JSON.stringify(commandArr)}`);
       me.tfMachineQueue.enqueue(commandArr[1].trim());
     }
     
     if (event.cheer) {
       let bits = event.cheer.bits;
+      console.log(`bits in message: ${bits}`);
+
+      let thresholdType = TFMachineConfig.bitsToDropLogic;
+      let threshold = TFMachineConfig.bitsToDropThreshold;
+
+      function checkThreshold(bitAmount) {
+        if (threshold === 'equal') {
+          return bitAmount === threshold;
+        } else if (threshold === 'surpass') {
+          return bitAmount >= threshold;
+        }
+
+        return false;
+      }
       // ...
+
+      if (checkThreshold(bits)) {
+        me.tfMachineQueue.enqueue(event.chatter_user_login);
+      }
     } else {
       // ...
     }
@@ -29,4 +48,6 @@ export class TFMachineChat extends TwitchChat {
 
   async handleChatNotification(event) {
   }
+
+
 }
