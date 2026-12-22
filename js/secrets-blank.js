@@ -1,6 +1,5 @@
 const secrets = {
     twitch: {
-        // Recommended OAuth token generator: https://twitchtokengenerator.com/
         chatBot: {
             username: "",
             channelID: "", // https://www.streamweasels.com/tools/convert-twitch-username-%20to-user-id/
@@ -8,7 +7,7 @@ const secrets = {
             clientID: "",
             clientSecret: ""
         },
-        channelPoints: {
+        streamer: {
             username: "",
             channelID: "", // https://www.streamweasels.com/tools/convert-twitch-username-%20to-user-id/
             refreshToken: "",
@@ -16,8 +15,4 @@ const secrets = {
             clientSecret: ""
         }
     }
-    twitchOAuthPassword: "", // Recommended OAuth token generator: https://twitchtokengenerator.com/
-    twitchChannelPoints: {
-        
-    },
 };  
