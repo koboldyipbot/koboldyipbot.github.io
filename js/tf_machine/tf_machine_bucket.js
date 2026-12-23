@@ -1,3 +1,9 @@
+// move to config:
+// engine draw window
+// box location
+// starting drop location
+// bounds height
+
 import {DEFAULT_MANAGED_CHANNEL_POINT_REWARDS, TwitchChannelPoints} from 'twitchChannelPoints';
 import {TFMachineChat} from 'tfMachineChat';
 import {TFMachineQueue} from 'tfMachineQueue';

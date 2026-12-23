@@ -15,6 +15,7 @@ import tf_machine_handler
 class CORSRequestHandler (SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         parent_dir = pathlib.Path(__file__).resolve().parent.parent
+        print(parent_dir)
         super().__init__(*args, directory=parent_dir, **kwargs)
         self.extensions_map['.json'] = 'application/json'
 
@@ -49,6 +50,7 @@ class CORSRequestHandler (SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self):
+        print(self.path)
         if channel_points_handler.matches_path(self.path):
             return channel_points_handler.do_POST(self)
         elif tf_machine_handler.matches_path(self.path):

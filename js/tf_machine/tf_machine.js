@@ -177,7 +177,7 @@ async function tfMachineStart(username) {
   let imgUrl = await twitchUtils.getTwitchProfilePictureURL(username);
 
   let tfMachineInput = $("#tfMachineInput");
-  let userDiv = $(`<div class="tfUserDiv"><p>${username}</p><img src="${imgUrl}" /></div>`);
+  let userDiv = $(`<div class="tfUserDiv"><p class="usernameText">${username}</p><img src="${imgUrl}" /></div>`);
 
   tfMachineInput.append(userDiv);
   async function doOpen() {

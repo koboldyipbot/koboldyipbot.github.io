@@ -60,7 +60,16 @@ function beginAuthentication(formData) {
 		state: `${formData.accountType.value}--${formData.state.value}`
 	};
 
-	let url = `${TWITCH_BASE_AUTH_URL}?${new URLSearchParams(args).toString()}`
+  let queryParams = '';
+  for (let key in args) {
+    if (queryParams.length > 0) {
+      queryParams += '&';
+    }
+    let value = encodeURIComponent(args[key]);
+    queryParams += `${key}=${value}`;
+  }
+
+	let url = console.log(`${TWITCH_BASE_AUTH_URL}?${queryParams}`)
 	console.log(url);
 	window.open(url, '_blank').focus();
 }

@@ -153,7 +153,7 @@ export class TwitchChannelPoints {
   static async upsertReward(
     twitchUtils,
     id = null,
-    title,
+    title, // fix name change detection bug where title typed in equals default title
     cost,
     prompt = null,
     is_enabled = true,

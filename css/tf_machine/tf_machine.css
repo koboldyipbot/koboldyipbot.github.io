@@ -1,5 +1,11 @@
+/*
+TODO: remove scrollbar
+*/
+
+
 #tfMachineCanvas {
 	position: absolute;
+	left: 300px;
 }
 
 #tfMachineInput {
@@ -7,7 +13,7 @@
 }
 
 #tfMachine {
-	top: 392px;
+	top: 567px;
 }
 
 .tfMachineImg {
@@ -31,8 +37,8 @@
 	margin-left: auto;
 	margin-right: auto;
 	position: relative;
-	left: -300px;
-	top: 670px;
+	left: -600px;
+	top: 845px;
 	scale: 80%;
 	z-index: 2;
 }
@@ -53,7 +59,7 @@
 	/*margin-right: auto;*/
 	position: relative;
 	left: 205px;
-	top: 535px;
+	top: 710px;
 	scale: 100%;
 	z-index: 2;
 }
@@ -83,7 +89,7 @@
 }
 
 @keyframes tfMachineUserEnterAnim {
-	from {left: -300px;}
+	from {left: -600px;}
 	to {left: 130px;}
 }
 
@@ -106,4 +112,9 @@
 
 body {
 	background-color: black;
+}
+
+.usernameText {
+	color: white;
+	text-shadow: -1px -1px 0 black;
 }

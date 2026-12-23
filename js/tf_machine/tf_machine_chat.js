@@ -1,5 +1,4 @@
 import {TwitchChat} from 'twitchChat';
-import {config as TFMachineConfig} from tfMachineConfig;
 
 export class TFMachineChat extends TwitchChat {
   constructor (tfMachineQueue) {
